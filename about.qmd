@@ -4,16 +4,21 @@ image: profile.jpg
 about:
   template: jolla
   links:
-    - icon: bluesky
-      text: Bluesky
-      href: https://bsky.app/
     - icon: linkedin
       text: LinkedIn
-      href: https://linkedin.com
+      href: https://www.linkedin.com/in/phúc-hoài-nguyễn-46362617b/
     - icon: github
-      text: Github
-      href: https://github.com
-
+      text: GitHub
+      href: https://github.com/nphuchoai-crypto
 ---
 
-About this blog
+## Về tôi: Xin chào mọi người!! Tôi tên là Phúc Hoài\
+Hiện đang sinh sống và làm việc tại Nhật Bản. Tôi có niềm hứng thú và đam mê lớn với công nghệ thông tin và AI. Nên đã bắt đầu tự học về AI Agent and coding từ 05/2026 với mục tiêu là trở thành kĩ sư AI và ứng dụng AI thực tiễn vào doanh nghiệp và đời sống hằng ngày.
+
+## Blog này có gì?\
+Ở blog này tôi sẽ chia sẻ về những kiến thức về AI Agent, Machine Learning, Deep Learning và Backend. Quá trình tôi học và tư duy để giải quyết các bài toán này. Và mong rằng cũng sẽ hữu ích với các bạn một phần nào đó.
+
+Blog tôi sẽ sử dụng chủ yếu tiếng Việt kèm bản tóm tắt tiếng Anh
+
+Liên hệ: Mời quý bạn đọc kết nối qua GitHub/Linkedln ở phía dưới. Cảm ơn rất nhiều! (Thanks you very much!)
+
