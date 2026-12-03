@@ -8,31 +8,9 @@
 <title>Nhật ký học AI của nphuchoai</title>
 <link>https://nphuchoai-crypto.github.io/hoai-ai-notes/</link>
 <atom:link href="https://nphuchoai-crypto.github.io/hoai-ai-notes/index.xml" rel="self" type="application/rss+xml"/>
-<description>A blog built with Quarto</description>
+<description>Notes on AI, Machine Learning, Deep Learning and Backend</description>
 <generator>quarto-1.11.9</generator>
 <lastBuildDate>Thu, 19 Nov 2026 15:00:00 GMT</lastBuildDate>
-<item>
-  <title>Post With Code</title>
-  <dc:creator>Harlow Malloc</dc:creator>
-  <link>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/post-with-code/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<p>This is a post with executable code.</p>
-
-
-
- ]]></description>
-  <category>news</category>
-  <category>code</category>
-  <category>analysis</category>
-  <guid>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/post-with-code/</guid>
-  <pubDate>Thu, 19 Nov 2026 15:00:00 GMT</pubDate>
-  <media:content url="https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/post-with-code/image.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
-</item>
 <item>
   <title>Setup Quarto cho việc viết blog về AI</title>
   <dc:creator>Nguyen Phuc Hoai</dc:creator>
@@ -100,27 +78,6 @@ Lí do: vì <code>quarto preview</code> chỉ render những trang đang mở ho
   <category>blog</category>
   <guid>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/quarto-setup-blog/</guid>
   <pubDate>Thu, 19 Nov 2026 15:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>Welcome To My Blog</title>
-  <dc:creator>Tristan O&#39;Malley</dc:creator>
-  <link>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/welcome/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<p>This is the first post in a Quarto blog. Welcome!</p>
-<p><img src="https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/welcome/thumbnail.jpg" class="img-fluid"></p>
-<p>Since this post doesn’t specify an explicit <code>image</code>, the first image in the post will be used in the listing page of posts.</p>
-
-
-
- ]]></description>
-  <category>news</category>
-  <guid>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/welcome/</guid>
-  <pubDate>Mon, 16 Nov 2026 15:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>
