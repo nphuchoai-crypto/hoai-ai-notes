@@ -2,16 +2,14 @@ project:
   type: website
 
 website:
-  description: "A blog built with Quarto"
+  description: "Notes on AI, Machine Learning, Deep Learning and Backend"
   site-url: https://nphuchoai-crypto.github.io/hoai-ai-notes/ 
   title: "Nhật ký học AI của nphuchoai"
   navbar:
     right:
       - about.qmd
       - icon: github
-        href: https://github.com/
-      - icon: bluesky
-        href: https://bsky.app/
+        href: https://github.com/nphuchoai-crypto
 format:
   html:
     theme:
