@@ -21,6 +21,41 @@
     "text": "Blog này có gì?\n\nỞ blog này tôi sẽ chia sẻ về những kiến thức về AI Agent, Machine Learning, Deep Learning và Backend. Quá trình tôi học và tư duy để giải quyết các bài toán này. Và mong rằng cũng sẽ hữu ích với các bạn một phần nào đó.\nBlog tôi sẽ sử dụng chủ yếu tiếng Việt kèm bản tóm tắt tiếng Anh\nLiên hệ: Mời quý bạn đọc kết nối qua GitHub/Linkedln ở phía dưới. Cảm ơn rất nhiều! (Thanks you very much!)"
   },
   {
+    "objectID": "posts/testing-oop/index.html",
+    "href": "posts/testing-oop/index.html",
+    "title": "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng",
+    "section": "",
+    "text": "Phát hiện lỗi trong Product nhận price: float khi chuyển sang Decimal(price) sẽ thành số xấp xỉ.\nPhân biệt Method trả về giá trị và method trả về None.\nTest xanh nhưng chưa chắc code đã đúng."
+  },
+  {
+    "objectID": "posts/testing-oop/index.html#hôm-nay-tôi-học-được-gì",
+    "href": "posts/testing-oop/index.html#hôm-nay-tôi-học-được-gì",
+    "title": "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng",
+    "section": "",
+    "text": "Phát hiện lỗi trong Product nhận price: float khi chuyển sang Decimal(price) sẽ thành số xấp xỉ.\nPhân biệt Method trả về giá trị và method trả về None.\nTest xanh nhưng chưa chắc code đã đúng."
+  },
+  {
+    "objectID": "posts/testing-oop/index.html#giải-thích",
+    "href": "posts/testing-oop/index.html#giải-thích",
+    "title": "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng",
+    "section": "Giải thích",
+    "text": "Giải thích\n\nLỗi đầu tiên là khi price: float chuyển thành Decimal(price) thì float được lưu trong máy dưới dạng nhị phân, không chính xác tuyệt đối. Nên khi return giá về sau cùng cho khách hàng sẽ có sự chênh lệch giá. Với tiền thì chênh lệch nhỏ cũng không được phép xảy ra.\nCòn khi chuyển price: str thành Decimal(price) thì Decimal sẽ hiểu đúng và lưu giá trị chính xác.\nMethod trả về kết quả ví dụ như là calculate_total thì cuối hàm sẽ có return để trả về giá trị cụ thể.\nCòn không có return thì Python sẽ hiểu là trả về None. Ví dụ như apply_discount, add_item (Method thay đổi trạng thái).\nTest xanh thì code đã test qua nhưng chưa chắc code đã không có bug.\nNó chỉ chứng minh là code đúng với một số bài test nhất định nhưng không có nghĩa là đúng với mọi trường hợp."
+  },
+  {
+    "objectID": "posts/testing-oop/index.html#ví-dụ-code",
+    "href": "posts/testing-oop/index.html#ví-dụ-code",
+    "title": "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng",
+    "section": "Ví dụ code",
+    "text": "Ví dụ code\n\nTest case 1\nfrom decimal import Decimal # Sự khác nhau giữa `price: float` chuyển thành `price: str`\n&gt;&gt;&gt;Decimal(19.99)\nDecimal('19.989999999999998436805981327779591083526611328125')\n&gt;&gt;&gt;Decimal('19.99')\nDecimal('19.99')\nFile hw3.py\nfrom decimal import Decimal\nfrom datetime import datetime\n\n# --- CLASS PRODUCT VÀ CLASS CUSTOMER---\nclass Product:\n    def __init__(self, product_id: int, name: str, price: float):\n        self.product_id = product_id\n        self.name = name\n        self.price = Decimal(price)\n\nclass Order: \n    ...\n    def calculate_total(self) -&gt; Decimal:\n        \"\"\" Tính tổng tiền đơn hàng sau khi giảm giá \"\"\"\n        # ...\n        # Chuẩn hoá số tiền về 2 chữ số thập phân\n        return total.quantize(Decimal('0.01'))\nFile test_hw3.py\nfrom hw3 import Product, Customer, Order\nfrom decimal import Decimal\n\ndef test_calculate_total_float_price():\n    customer = Customer(customer_id=3, name=\"Steve Jobs\")\n    product = Product(\n        product_id=105,\n        name=\"Mac book pro\",\n        price=19.99    # float: không có dấu nháy\n    )\n    order = Order(order_id=1003, customer=customer)\n    order.add_item(product, 3)\n    order.apply_discount(\"15\")\n    assert order.calculate_total() == Decimal(\"50.97\")\nGiá trị đúng: 50.9745\nGiá trị khi dùng float: 50.97449999...\n\nỞ trường hợp này test vẫn xanh và pass vì quantize làm tròn 2 chữ số thập phân nên đều thành 50.97. Sai lệch ở đoạn sau bị che mất.\nKhi nào bug sẽ lộ ra, là khi nằm ở ranh giới làm tròn.\n\nGiá trị đúng: 50.975 -&gt; làm tròn lên 50.98\nGiá trị float: 50.974999... -&gt; làm tròn xuống 50.97\nNếu như vậy thì khách hàng sẽ bị tính sai 1 xu. Cộng dồn hàng nghìn đơn hàng, chênh lệch sẽ rất lớn.\n\n\nTest case 2\nMethod chỉ thay đổi trạng thái, không trả về gì. Python sẽ hiểu là trả về None\nclass Order: ...\n    def apply_discount(self, discount_percent: str):\n        \"\"\" Áp dụng mã giảm giá cho toàn bộ đơn hàng \"\"\"\n        dec_discount = Decimal(discount_percent)\n        if dec_discount &lt; 0 or dec_discount &gt; 100:\n            raise ValueError(\"Phần trăm giảm giá phải nằm trong khoảng từ 0 đến 100\")\n        \n        self.discount_percent = dec_discount\n        print(f\"Đã áp dụng giảm giá {self.discount_percent}% cho đơn hàng {self.order_id}\")\nMethod trả về giá trị cụ thể, có return cuối hàm\nclass Order: ...\n    def calculate_total(self) -&gt; Decimal:\n        \"\"\" Tính tổng tiền đơn hàng sau khi giảm giá \"\"\"\n        # ...\n        return total.quantize(Decimal('0.01'))\nTrường hợp test với ví dụ cụ thể\nfrom hw3 import Product, Customer, Order\n\ncustomer = Customer(customer_id=1, name=\"Phúc Hoài\")\nproduct = Product(product_id=101, name=\"Máy hút bụi\", price=\"100\")\n\norder = Order(order_id=1001, customer=customer)\norder.add_item(product, 2)\n\n# 1. Method thay đổi trạng thái: gán kết quả vào biến rồi in ra\nresult = order.apply_discount(\"10\")\nprint(\"Giá trị trả về của apply_discount:\", result)\n\n# 2. Kiểm tra trạng thái đã thay đổi\nprint(\"discount_percent sau khi gọi:\", order.discount_percent)\n\n# 3. So sánh với method có return\ntotal = order.calculate_total()\nprint(\"Giá trị trả về của calculate_total:\", total)\nKết quả khi chạy\nĐã thêm sản phẩm Máy hút bụi với số lượng 2 vào đơn hàng\nĐã áp dụng giảm giá 10% cho đơn hàng 1001\nGiá trị trả về của apply_discount: None\ndiscount_percent sau khi gọi: 10\nGiá trị trả về của calculate_total: 180.00\nVì apply_discount không trả về gì nên test phải thông qua một method có thể return được, ở đây là calculate_total.\n- 1. apply_discount thay đổi discount_percent.\n- 2. calculate_total dùng discount_percent để tính tổng tiền.\n- 3. Nên nếu tổng tiền ra đúng (180.00), ta biết giá đã giảm."
+  },
+  {
+    "objectID": "posts/testing-oop/index.html#quá-trình-giải-bài-toán.",
+    "href": "posts/testing-oop/index.html#quá-trình-giải-bài-toán.",
+    "title": "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng",
+    "section": "Quá trình giải bài toán.",
+    "text": "Quá trình giải bài toán.\n\nỞ test case 1, ban đầu tôi tạo biến qui định biến price là dạng float trong Product. Giá trị price cũng không được lưu trong dấu nháy kép. Ví dụ price=19.99\nNhưng khi đưa code lên cho claude review thì được xác định là nếu biến price là dạng str. Giá của product cũng trong dấu nháy kép price=\"19.99\" thì kết quả return của calculate_total sau cùng sẽ chính xác và không có sự chênh lệch.\n\nCòn test case 2, ban đầu code tôi viết là:\n\norder2 = Order(order_id= 1002, customer=customer2)\n    order2.add_item(product3,2)\n    order2.add_item(product4,1)\n    assert apply_discount(\"10\")  == Decimal(\"720.00\")\n\nỞ case này thì tôi đang mong đợi giá trị của hàm apply_discount bằng với giá tiền 720.00 nhưng thật ra hàm apply_discount chỉ làm thay đổi trạng thái của biến đầu vào.Chứ không trả về kết quả sau cùng nên test bị failed.\n\nassert None == Decimal(\"720.00\")\nwhere None = apply_discount('10')\nSau đó tôi refactor lại code và cho assert calculate_total với Decimal(\"720.00\") thì test xanh và pass.\norder2 = Order(order_id= 1002, customer=customer2)\n    order2.add_item(product3,2)\n    order2.add_item(product4,1)\n    order2.apply_discount(\"10\") \n    assert order2.calculate_total() == Decimal(\"720.00\")"
+  },
+  {
     "objectID": "posts/quarto-setup-blog/index.html",
     "href": "posts/quarto-setup-blog/index.html",
     "title": "Setup Quarto cho việc viết blog về AI",
@@ -60,6 +95,6 @@
     "href": "index.html",
     "title": "Nhật ký học AI của nphuchoai",
     "section": "",
-    "text": "Setup Quarto cho việc viết blog về AI\n\n\n\nquarto\n\nblog\n\n\n\n\n\n\n\n\n\n\n\nNov 20, 2026\n\n\nNguyen Phuc Hoai\n\n\n\n\n\nNo matching items"
+    "text": "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng\n\n\n\nPython\n\ntesting\n\nOOP\n\n\n\n\n\n\n\n\n\n\n\nDec 4, 2026\n\n\nNguyen Phuc Hoai\n\n\n\n\n\n\n\n\n\n\n\n\nSetup Quarto cho việc viết blog về AI\n\n\n\nquarto\n\nblog\n\n\n\n\n\n\n\n\n\n\n\nNov 20, 2026\n\n\nNguyen Phuc Hoai\n\n\n\n\n\nNo matching items"
   }
 ]

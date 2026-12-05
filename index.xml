@@ -10,7 +10,505 @@
 <atom:link href="https://nphuchoai-crypto.github.io/hoai-ai-notes/index.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on AI, Machine Learning, Deep Learning and Backend</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 19 Nov 2026 15:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 03 Dec 2026 15:00:00 GMT</lastBuildDate>
+<item>
+  <title>Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng</title>
+  <dc:creator>Nguyen Phuc Hoai</dc:creator>
+  <link>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/testing-oop/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="hôm-nay-tôi-học-được-gì" class="level2">
+<h2 class="anchored" data-anchor-id="hôm-nay-tôi-học-được-gì">Hôm nay tôi học được gì?</h2>
+<ul>
+<li>Phát hiện lỗi trong Product nhận <code>price: float</code> khi chuyển sang <code>Decimal(price)</code> sẽ thành số xấp xỉ.</li>
+<li>Phân biệt Method trả về giá trị và method trả về <code>None</code>.</li>
+<li>Test xanh nhưng chưa chắc code đã đúng.</li>
+</ul>
+</section>
+<section id="giải-thích" class="level2">
+<h2 class="anchored" data-anchor-id="giải-thích">Giải thích</h2>
+<ul>
+<li>Lỗi đầu tiên là khi <code>price: float</code> chuyển thành <code>Decimal(price)</code> thì float được lưu trong máy dưới dạng nhị phân, không chính xác tuyệt đối. Nên khi <code>return</code> giá về sau cùng cho khách hàng sẽ có sự chênh lệch giá. Với tiền thì chênh lệch nhỏ cũng không được phép xảy ra.<br>
+Còn khi chuyển <code>price: str</code> thành <code>Decimal(price)</code> thì Decimal sẽ hiểu đúng và lưu giá trị chính xác.</li>
+<li>Method trả về kết quả ví dụ như là <code>calculate_total</code> thì cuối hàm sẽ có return để trả về giá trị cụ thể.<br>
+Còn không có <code>return</code> thì Python sẽ hiểu là trả về None. Ví dụ như <code>apply_discount</code>, <code>add_item</code> (Method thay đổi trạng thái).</li>
+<li>Test xanh thì code đã test qua nhưng chưa chắc code đã không có bug.<br>
+Nó chỉ chứng minh là code đúng với một số bài test nhất định nhưng không có nghĩa là đúng với mọi trường hợp.</li>
+</ul>
+</section>
+<section id="ví-dụ-code" class="level2">
+<h2 class="anchored" data-anchor-id="ví-dụ-code">Ví dụ code</h2>
+<section id="test-case-1" class="level3">
+<h3 class="anchored" data-anchor-id="test-case-1">Test case 1</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> decimal <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Decimal <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Sự khác nhau giữa `price: float` chuyển thành `price: str`</span></span>
+<span id="cb1-2"><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;&gt;&gt;</span>Decimal(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">19.99</span>)</span>
+<span id="cb1-3">Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'19.989999999999998436805981327779591083526611328125'</span>)</span>
+<span id="cb1-4"><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;&gt;&gt;</span>Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'19.99'</span>)</span>
+<span id="cb1-5">Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'19.99'</span>)</span></code></pre></div></div>
+<p>File hw3.py</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> decimal <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Decimal</span>
+<span id="cb2-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> datetime <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> datetime</span>
+<span id="cb2-3"></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># --- CLASS PRODUCT VÀ CLASS CUSTOMER---</span></span>
+<span id="cb2-5"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Product:</span>
+<span id="cb2-6">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, product_id: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">int</span>, name: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span>, price: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>):</span>
+<span id="cb2-7">        <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.product_id <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> product_id</span>
+<span id="cb2-8">        <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.name <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> name</span>
+<span id="cb2-9">        <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.price <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Decimal(price)</span>
+<span id="cb2-10"></span>
+<span id="cb2-11"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Order: </span>
+<span id="cb2-12">    ...</span>
+<span id="cb2-13">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> calculate_total(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> Decimal:</span>
+<span id="cb2-14">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">""" Tính tổng tiền đơn hàng sau khi giảm giá """</span></span>
+<span id="cb2-15">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ...</span></span>
+<span id="cb2-16">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Chuẩn hoá số tiền về 2 chữ số thập phân</span></span>
+<span id="cb2-17">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> total.quantize(Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0.01'</span>))</span></code></pre></div></div>
+<p>File test_hw3.py</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> hw3 <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Product, Customer, Order</span>
+<span id="cb3-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> decimal <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Decimal</span>
+<span id="cb3-3"></span>
+<span id="cb3-4"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> test_calculate_total_float_price():</span>
+<span id="cb3-5">    customer <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Customer(customer_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, name<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Steve Jobs"</span>)</span>
+<span id="cb3-6">    product <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Product(</span>
+<span id="cb3-7">        product_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">105</span>,</span>
+<span id="cb3-8">        name<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Mac book pro"</span>,</span>
+<span id="cb3-9">        price<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">19.99</span>    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># float: không có dấu nháy</span></span>
+<span id="cb3-10">    )</span>
+<span id="cb3-11">    order <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Order(order_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1003</span>, customer<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>customer)</span>
+<span id="cb3-12">    order.add_item(product, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb3-13">    order.apply_discount(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"15"</span>)</span>
+<span id="cb3-14">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">assert</span> order.calculate_total() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"50.97"</span>)</span></code></pre></div></div>
+<pre class="text"><code>Giá trị đúng: 50.9745
+Giá trị khi dùng float: 50.97449999...</code></pre>
+<ul>
+<li>Ở trường hợp này test vẫn xanh và pass vì quantize làm tròn 2 chữ số thập phân nên đều thành 50.97. Sai lệch ở đoạn sau bị che mất.</li>
+<li>Khi nào bug sẽ lộ ra, là khi nằm ở ranh giới làm tròn.</li>
+</ul>
+<pre class="text"><code>Giá trị đúng: 50.975 -&gt; làm tròn lên 50.98
+Giá trị float: 50.974999... -&gt; làm tròn xuống 50.97</code></pre>
+<p>Nếu như vậy thì khách hàng sẽ bị tính sai 1 xu. Cộng dồn hàng nghìn đơn hàng, chênh lệch sẽ rất lớn.</p>
+</section>
+<section id="test-case-2" class="level3">
+<h3 class="anchored" data-anchor-id="test-case-2">Test case 2</h3>
+<p>Method chỉ thay đổi trạng thái, không trả về gì. Python sẽ hiểu là trả về <code>None</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Order: ...</span>
+<span id="cb6-2">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> apply_discount(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, discount_percent: <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">str</span>):</span>
+<span id="cb6-3">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">""" Áp dụng mã giảm giá cho toàn bộ đơn hàng """</span></span>
+<span id="cb6-4">        dec_discount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Decimal(discount_percent)</span>
+<span id="cb6-5">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> dec_discount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">or</span> dec_discount <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>:</span>
+<span id="cb6-6">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">raise</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">ValueError</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Phần trăm giảm giá phải nằm trong khoảng từ 0 đến 100"</span>)</span>
+<span id="cb6-7">        </span>
+<span id="cb6-8">        <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.discount_percent <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> dec_discount</span>
+<span id="cb6-9">        <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Đã áp dụng giảm giá </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>discount_percent<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">% cho đơn hàng </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>order_id<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>)</span></code></pre></div></div>
+<p>Method trả về giá trị cụ thể, có <code>return</code> cuối hàm</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Order: ...</span>
+<span id="cb7-2">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> calculate_total(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-&gt;</span> Decimal:</span>
+<span id="cb7-3">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">""" Tính tổng tiền đơn hàng sau khi giảm giá """</span></span>
+<span id="cb7-4">        <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ...</span></span>
+<span id="cb7-5">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> total.quantize(Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0.01'</span>))</span></code></pre></div></div>
+<p>Trường hợp test với ví dụ cụ thể</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> hw3 <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Product, Customer, Order</span>
+<span id="cb8-2"></span>
+<span id="cb8-3">customer <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Customer(customer_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, name<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Phúc Hoài"</span>)</span>
+<span id="cb8-4">product <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Product(product_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">101</span>, name<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Máy hút bụi"</span>, price<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"100"</span>)</span>
+<span id="cb8-5"></span>
+<span id="cb8-6">order <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Order(order_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1001</span>, customer<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>customer)</span>
+<span id="cb8-7">order.add_item(product, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb8-8"></span>
+<span id="cb8-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 1. Method thay đổi trạng thái: gán kết quả vào biến rồi in ra</span></span>
+<span id="cb8-10">result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> order.apply_discount(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"10"</span>)</span>
+<span id="cb8-11"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Giá trị trả về của apply_discount:"</span>, result)</span>
+<span id="cb8-12"></span>
+<span id="cb8-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 2. Kiểm tra trạng thái đã thay đổi</span></span>
+<span id="cb8-14"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"discount_percent sau khi gọi:"</span>, order.discount_percent)</span>
+<span id="cb8-15"></span>
+<span id="cb8-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 3. So sánh với method có return</span></span>
+<span id="cb8-17">total <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> order.calculate_total()</span>
+<span id="cb8-18"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Giá trị trả về của calculate_total:"</span>, total)</span></code></pre></div></div>
+<p>Kết quả khi chạy</p>
+<pre class="text"><code>Đã thêm sản phẩm Máy hút bụi với số lượng 2 vào đơn hàng
+Đã áp dụng giảm giá 10% cho đơn hàng 1001
+Giá trị trả về của apply_discount: None
+discount_percent sau khi gọi: 10
+Giá trị trả về của calculate_total: 180.00</code></pre>
+<p>Vì <code>apply_discount</code> không trả về gì nên test phải thông qua một method có thể <code>return</code> được, ở đây là <code>calculate_total</code>.<br>
+- 1. apply_discount thay đổi discount_percent.<br>
+- 2. calculate_total dùng discount_percent để tính tổng tiền.<br>
+- 3. Nên nếu tổng tiền ra đúng (180.00), ta biết giá đã giảm.</p>
+</section>
+</section>
+<section id="quá-trình-giải-bài-toán." class="level2">
+<h2 class="anchored" data-anchor-id="quá-trình-giải-bài-toán.">Quá trình giải bài toán.</h2>
+<ul>
+<li>Ở test case 1, ban đầu tôi tạo biến qui định biến price là dạng float trong Product. Giá trị price cũng không được lưu trong dấu nháy kép. Ví dụ <code>price=19.99</code><br>
+Nhưng khi đưa code lên cho claude review thì được xác định là nếu biến price là dạng str. Giá của product cũng trong dấu nháy kép <code>price="19.99"</code> thì kết quả return của <code>calculate_total</code> sau cùng sẽ chính xác và không có sự chênh lệch.<br>
+</li>
+<li>Còn test case 2, ban đầu code tôi viết là:</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1">order2 <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Order(order_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1002</span>, customer<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>customer2)</span>
+<span id="cb10-2">    order2.add_item(product3,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb10-3">    order2.add_item(product4,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb10-4">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">assert</span> apply_discount(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"10"</span>)  <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"720.00"</span>)</span></code></pre></div></div>
+<ul>
+<li>Ở case này thì tôi đang mong đợi giá trị của hàm <code>apply_discount</code> bằng với giá tiền <code>720.00</code> nhưng thật ra hàm <code>apply_discount</code> chỉ làm thay đổi trạng thái của biến đầu vào.Chứ không trả về kết quả sau cùng nên test bị failed.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">assert</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"720.00"</span>)</span>
+<span id="cb11-2">where <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> apply_discount(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'10'</span>)</span></code></pre></div></div>
+<p>Sau đó tôi refactor lại code và cho <code>assert calculate_total</code> với <code>Decimal("720.00")</code> thì test xanh và pass.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1">order2 <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Order(order_id<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1002</span>, customer<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>customer2)</span>
+<span id="cb12-2">    order2.add_item(product3,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb12-3">    order2.add_item(product4,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb12-4">    order2.apply_discount(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"10"</span>) </span>
+<span id="cb12-5">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">assert</span> order2.calculate_total() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> Decimal(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"720.00"</span>)</span></code></pre></div></div>
+
+
+</section>
+
+ ]]></description>
+  <category>Python</category>
+  <category>testing</category>
+  <category>OOP</category>
+  <guid>https://nphuchoai-crypto.github.io/hoai-ai-notes/posts/testing-oop/</guid>
+  <pubDate>Thu, 03 Dec 2026 15:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Setup Quarto cho việc viết blog về AI</title>
   <dc:creator>Nguyen Phuc Hoai</dc:creator>

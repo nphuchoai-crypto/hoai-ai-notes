@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/testing-oop/index.html",
       "/posts/quarto-setup-blog/index.html"
     ]
   }
