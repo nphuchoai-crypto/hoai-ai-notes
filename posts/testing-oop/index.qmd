@@ -1,0 +1,162 @@
+---
+title: "Test hàm OOP với sự khác biệt của float và str khi return giá tiền sau cùng"
+author: "Nguyen Phuc Hoai"
+date: "2026-12-04"
+categories: [Python, testing, OOP]
+---
+## Hôm nay tôi học được gì?
+- Phát hiện lỗi trong Product nhận `price: float` khi chuyển sang `Decimal(price)` sẽ thành số xấp xỉ.
+- Phân biệt Method trả về giá trị và method trả về `None`.
+- Test xanh nhưng chưa chắc code đã đúng.
+
+## Giải thích
+- Lỗi đầu tiên là khi `price: float` chuyển thành `Decimal(price)` thì float được lưu trong máy dưới dạng nhị phân, không chính xác tuyệt đối.
+Nên khi `return` giá về sau cùng cho khách hàng sẽ có sự chênh lệch giá. Với tiền thì chênh lệch nhỏ cũng không được phép xảy ra.\
+Còn khi chuyển `price: str` thành `Decimal(price)` thì Decimal sẽ hiểu đúng và lưu giá trị chính xác.
+- Method trả về kết quả ví dụ như là `calculate_total` thì cuối hàm sẽ có return để trả về giá trị cụ thể.\
+Còn không có `return` thì Python sẽ hiểu là trả về None. Ví dụ như `apply_discount`, `add_item` (Method thay đổi trạng thái).
+- Test xanh thì code đã test qua nhưng chưa chắc code đã không có bug.\
+Nó chỉ chứng minh là code đúng với một số bài test nhất định nhưng không có nghĩa là đúng với mọi trường hợp.
+
+## Ví dụ code
+### Test case 1 
+
+```python
+from decimal import Decimal # Sự khác nhau giữa `price: float` chuyển thành `price: str`
+>>>Decimal(19.99)
+Decimal('19.989999999999998436805981327779591083526611328125')
+>>>Decimal('19.99')
+Decimal('19.99')
+```
+
+File hw3.py
+```python
+from decimal import Decimal
+from datetime import datetime
+
+# --- CLASS PRODUCT VÀ CLASS CUSTOMER---
+class Product:
+    def __init__(self, product_id: int, name: str, price: float):
+        self.product_id = product_id
+        self.name = name
+        self.price = Decimal(price)
+
+class Order: 
+    ...
+    def calculate_total(self) -> Decimal:
+        """ Tính tổng tiền đơn hàng sau khi giảm giá """
+        # ...
+        # Chuẩn hoá số tiền về 2 chữ số thập phân
+        return total.quantize(Decimal('0.01'))
+```
+
+File test_hw3.py
+```python
+from hw3 import Product, Customer, Order
+from decimal import Decimal
+
+def test_calculate_total_float_price():
+    customer = Customer(customer_id=3, name="Steve Jobs")
+    product = Product(
+        product_id=105,
+        name="Mac book pro",
+        price=19.99    # float: không có dấu nháy
+    )
+    order = Order(order_id=1003, customer=customer)
+    order.add_item(product, 3)
+    order.apply_discount("15")
+    assert order.calculate_total() == Decimal("50.97")
+```
+```text
+Giá trị đúng: 50.9745
+Giá trị khi dùng float: 50.97449999...
+```
+- Ở trường hợp này test vẫn xanh và pass vì quantize làm tròn 2 chữ số thập phân nên đều thành 50.97. Sai lệch ở đoạn sau bị che mất.
+- Khi nào bug sẽ lộ ra, là khi nằm ở ranh giới làm tròn. 
+```text
+Giá trị đúng: 50.975 -> làm tròn lên 50.98
+Giá trị float: 50.974999... -> làm tròn xuống 50.97
+```
+Nếu như vậy thì khách hàng sẽ bị tính sai 1 xu. Cộng dồn hàng nghìn đơn hàng, chênh lệch sẽ rất lớn.
+
+### Test case 2 
+Method chỉ thay đổi trạng thái, không trả về gì. Python sẽ hiểu là trả về `None`
+```python
+class Order: ...
+    def apply_discount(self, discount_percent: str):
+        """ Áp dụng mã giảm giá cho toàn bộ đơn hàng """
+        dec_discount = Decimal(discount_percent)
+        if dec_discount < 0 or dec_discount > 100:
+            raise ValueError("Phần trăm giảm giá phải nằm trong khoảng từ 0 đến 100")
+        
+        self.discount_percent = dec_discount
+        print(f"Đã áp dụng giảm giá {self.discount_percent}% cho đơn hàng {self.order_id}")
+``` 
+Method trả về giá trị cụ thể, có `return` cuối hàm
+```python
+class Order: ...
+    def calculate_total(self) -> Decimal:
+        """ Tính tổng tiền đơn hàng sau khi giảm giá """
+        # ...
+        return total.quantize(Decimal('0.01'))
+```
+Trường hợp test với ví dụ cụ thể 
+```python
+from hw3 import Product, Customer, Order
+
+customer = Customer(customer_id=1, name="Phúc Hoài")
+product = Product(product_id=101, name="Máy hút bụi", price="100")
+
+order = Order(order_id=1001, customer=customer)
+order.add_item(product, 2)
+
+# 1. Method thay đổi trạng thái: gán kết quả vào biến rồi in ra
+result = order.apply_discount("10")
+print("Giá trị trả về của apply_discount:", result)
+
+# 2. Kiểm tra trạng thái đã thay đổi
+print("discount_percent sau khi gọi:", order.discount_percent)
+
+# 3. So sánh với method có return
+total = order.calculate_total()
+print("Giá trị trả về của calculate_total:", total)
+```
+Kết quả khi chạy
+```text
+Đã thêm sản phẩm Máy hút bụi với số lượng 2 vào đơn hàng
+Đã áp dụng giảm giá 10% cho đơn hàng 1001
+Giá trị trả về của apply_discount: None
+discount_percent sau khi gọi: 10
+Giá trị trả về của calculate_total: 180.00
+```
+
+Vì `apply_discount` không trả về gì nên test phải thông qua một method có thể `return` được, ở đây là `calculate_total`.\
+- 1. apply_discount thay đổi discount_percent.\
+- 2. calculate_total dùng discount_percent để tính tổng tiền.\
+- 3. Nên nếu tổng tiền ra đúng (180.00), ta biết giá đã giảm.
+
+## Quá trình giải bài toán.
+- Ở test case 1, ban đầu tôi tạo biến qui định biến price là dạng float trong Product. Giá trị price cũng không được lưu trong dấu nháy kép. Ví dụ `price=19.99`\
+Nhưng khi đưa code lên cho claude review thì được xác định là nếu biến price là dạng str. Giá của product cũng trong dấu nháy kép `price="19.99"` thì kết quả return của `calculate_total` sau cùng sẽ chính xác và không có sự chênh lệch.\
+- Còn test case 2, ban đầu code tôi viết là:
+```python
+order2 = Order(order_id= 1002, customer=customer2)
+    order2.add_item(product3,2)
+    order2.add_item(product4,1)
+    assert apply_discount("10")  == Decimal("720.00")
+```
+- Ở case này thì tôi đang mong đợi giá trị của hàm `apply_discount` bằng với giá tiền `720.00` nhưng thật ra hàm `apply_discount` chỉ làm thay đổi trạng thái của biến đầu vào.Chứ không trả về kết quả sau cùng nên test bị failed.
+```python
+assert None == Decimal("720.00")
+where None = apply_discount('10')
+```
+Sau đó tôi refactor lại code và cho `assert calculate_total` với `Decimal("720.00")` thì test xanh và pass.
+```python
+order2 = Order(order_id= 1002, customer=customer2)
+    order2.add_item(product3,2)
+    order2.add_item(product4,1)
+    order2.apply_discount("10") 
+    assert order2.calculate_total() == Decimal("720.00")
+```
+
+
